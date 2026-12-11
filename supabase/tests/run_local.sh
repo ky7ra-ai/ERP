@@ -20,16 +20,18 @@ for f in "$ROOT"/migrations/*.sql; do
   $PSQL -d "$DB" -q < "$f"
 done
 
-echo ">> tes fondasi"
-LOG="$(mktemp)"
-if ! $PSQL -d "$DB" -q < "$ROOT/tests/10_foundation_test.sql" > "$LOG" 2>&1; then
-  grep -E 'LULUS|GAGAL|ERROR' "$LOG" | tail -15
-  echo "!!! TES FONDASI GAGAL" >&2
-  rm -f "$LOG"; exit 1
-fi
-grep -cE 'LULUS' "$LOG" | sed 's/^/tes lulus: /'
-grep -E 'SEMUA' "$LOG"
-rm -f "$LOG"
+for TESTFILE in 10_foundation_test.sql 20_master_data_test.sql; do
+  echo ">> tes: $TESTFILE"
+  LOG="$(mktemp)"
+  if ! $PSQL -d "$DB" -q < "$ROOT/tests/$TESTFILE" > "$LOG" 2>&1; then
+    grep -E 'LULUS|GAGAL|ERROR|psql:' "$LOG" | tail -15
+    echo "!!! TES GAGAL: $TESTFILE" >&2
+    rm -f "$LOG"; exit 1
+  fi
+  grep -cE 'LULUS' "$LOG" | sed 's/^/   tes lulus: /'
+  grep -E 'SEMUA' "$LOG"
+  rm -f "$LOG"
+done
 
 echo ">> tes konkurensi penomoran dokumen (20 koneksi paralel x 100 nomor)"
 $PSQL -d "$DB" -q -c "create table if not exists public.t_seen(num text primary key)" \

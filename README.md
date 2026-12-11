@@ -38,6 +38,10 @@ Migration ada di `supabase/migrations/` (sumber tunggal skema, berurutan):
 | `…0006` | katalog 69 izin + template per role |
 | `…0007` | `setup_first_company()` dan `my_access()` |
 | `…0008` | perbaikan dari advisor Supabase |
+| `…0009` | master data: satuan, kategori, merek, gudang, supplier, pelanggan, produk, harga, riwayat harga |
+| `…0010` | RPC: import produk (atomik), ubah harga, arsip produk |
+| `…0011` | bucket Storage foto produk (privat) |
+| `…0012` | perbaikan penjaga role sistem (cacat Tahap 1) |
 
 ### Menguji secara lokal (tanpa menyentuh Supabase)
 
@@ -45,7 +49,7 @@ Migration ada di `supabase/migrations/` (sumber tunggal skema, berurutan):
 ./supabase/tests/run_local.sh      # butuh PostgreSQL + psql + pgbench
 ```
 
-Menjalankan semua migration pada database sekali pakai, 70 pemeriksaan (RLS, role, anti-eskalasi, audit, penomoran, idempotency, isolasi perusahaan), dan uji konkurensi 20 koneksi paralel.
+Menjalankan semua migration pada database sekali pakai, 163 pemeriksaan (RLS, role, anti-eskalasi, audit, penomoran, idempotency, isolasi perusahaan), dan uji konkurensi 20 koneksi paralel.
 
 ### Memulai di proyek Supabase sendiri
 

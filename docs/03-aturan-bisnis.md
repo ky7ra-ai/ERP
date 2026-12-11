@@ -70,7 +70,7 @@ Pembayaran Supplier  — Dr Utang Usaha / Cr Kas/Bank
 
 - Stok hanya bertambah saat **GR diposting**.
 - Pembelian kredit membentuk utang saat faktur diposting; `due_date` dari termin.
-- ⚠ **Selisih harga faktur vs GR:** selisih dibukukan ke akun *Selisih Harga Pembelian* (tidak merevaluasi stok historis). Alternatif: wajibkan harga faktur = harga GR. Mohon pilih.
+- **Selisih harga faktur vs GR (keputusan pemilik):** selisih diperlakukan sebagai **diskon/potongan harga dari toko**, sehingga nilai akhir pembelian = harga faktur yang dibayarkan. Saat faktur diposting, selisih per baris `(harga GR − harga faktur) × qty` menyesuaikan nilai: bagian untuk stok yang masih ada menyesuaikan nilai persediaan & HPP rata-rata; bagian untuk stok yang sudah terjual masuk ke HPP. Jurnal: `Dr Barang Diterima Belum Ditagih` (sebesar nilai GR) / `Cr Utang Usaha atau Kas` (sebesar faktur) / `Cr Persediaan` & `Cr HPP` (selisih). Bila harga faktur *lebih tinggi* dari GR, perlakuan sama dengan arah sebaliknya (koreksi biaya) dan akan ditampilkan untuk konfirmasi di layar faktur.
 - Jalan pintas **Pembelian Langsung** (tunai di toko): satu aksi membuat GR + faktur + pembayaran dalam satu transaksi.
 - Retur pembelian: stok keluar sesuai §3; jurnal Dr Utang/Kas / Cr Persediaan (+PPN).
 
@@ -117,7 +117,7 @@ Pembayaran Supplier  — Dr Utang Usaha / Cr Kas/Bank
 
 Akun default (kode usulan, perlu ditinjau akuntan): 1-1100 Kas, 1-1200 Bank, 1-1300 Piutang Usaha, 1-1400 Persediaan, 1-1500 PPN Masukan, 1-1600 Piutang Marketplace, 2-1100 Utang Usaha, 2-1150 Barang Diterima Belum Ditagih, 2-1200 PPN Keluaran, 3-1000 Modal, 3-2000 Laba Ditahan, 4-1000 Penjualan Offline, 4-1100 Penjualan Shopee, 4-1200 Penjualan Tokopedia, 4-2000 Diskon Penjualan, 4-3000 Retur Penjualan, 4-9000 Pendapatan Lain, 5-1000 HPP, 5-2000 Selisih Persediaan, 5-3000 Selisih Harga Pembelian, 6-xxxx Biaya (gaji, sewa, listrik, ongkir, layanan marketplace, dll).
 
-⚠ **PPN:** apakah EDISON ELEKTRONIK PKP? Bila bukan PKP, pajak POS default 0% dan akun PPN tetap tersedia tapi tidak dipakai.
+**PPN:** EDISON ELEKTRONIK **Non-PKP** (keputusan pemilik) — pajak POS default 0%; akun PPN tersedia tetapi tidak dipakai.
 
 **Penutupan buku:** menutup periode mengunci posting; penutupan tahun memindahkan laba/rugi tahun berjalan ke Laba Ditahan lewat jurnal penutup.
 
@@ -168,12 +168,14 @@ Dana cair dicatat di `marketplace_settlements`; biaya layanan, ongkir, voucher d
 
 Izin dapat diubah per role dan per pengguna; tidak ada pengguna yang dapat memberi izin yang tidak ia miliki.
 
-## 11. Pertanyaan terbuka untuk Anda
+## 11. Keputusan pemilik (11/12/2026)
 
-1. Apakah EDISON ELEKTRONIK **PKP** (memungut PPN)? 
-2. Satu gudang atau beberapa? Perlu cabang/toko kedua?
-3. Selisih harga faktur vs penerimaan: **catat sebagai selisih** (usulan) atau **wajib sama**?
-4. Pengakuan penjualan marketplace: saat **selesai** (usulan) atau saat dikirim?
-5. Stok marketplace: mulai dengan mode **gabungan** (usulan, paling sederhana)?
-6. Printer struk & barcode scanner yang dipakai (USB/Bluetooth, 58/80 mm)?
-7. Apakah Anda sudah memiliki akun Supabase (proyek) dan akun developer Shopee/TikTok Shop?
+| # | Pertanyaan | Keputusan | Dampak pada sistem |
+|---|---|---|---|
+| 1 | PKP? | **Non-PKP** | Tarif pajak default 0%. Akun PPN tetap ada di CoA tetapi tidak dipakai; pajak di POS tetap dapat diatur bila status berubah. |
+| 2 | Cabang/gudang | **Satu cabang** | Satu cabang "Toko Pusat" dan satu gudang bawaan. Struktur multi-gudang tetap ada (transfer antar gudang dibangun di Tahap 4) tetapi tidak ditonjolkan di UI. |
+| 3 | Selisih harga faktur vs penerimaan | **Dicatat sebagai diskon/potongan harga dari toko**; nilai akhir pembelian mengikuti harga yang dibayarkan | Lihat §5. |
+| 4 | Pengakuan penjualan marketplace | **Saat pesanan selesai** | `marketplace.recognize_sale_on = completed` (sudah default). |
+| 5 | Printer struk & barcode scanner | **Belum dipakai**; harus dapat dipasang kemudian | Lihat `docs/04-perangkat-pos.md`. |
+
+Belum dijawab (tidak menghambat Tahap 2): kebijakan stok marketplace awal (usulan: *pooled*), serta ketersediaan akun developer Shopee/TikTok Shop (dibutuhkan Tahap 7).
