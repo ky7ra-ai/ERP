@@ -91,6 +91,9 @@ export function toUserMessage(error: unknown, fallback = 'Terjadi kesalahan. Cob
   if (/signups? not allowed|signup is disabled/i.test(message)) {
     return 'Pendaftaran akun baru dinonaktifkan. Hubungi pemilik untuk dibuatkan akun.'
   }
+  if (/invalid api key|apikey/i.test(message)) {
+    return 'Kunci API aplikasi ditolak Supabase. Aplikasi ini dibangun dengan kunci yang salah; bangun ulang dengan publishable key yang benar.'
+  }
   if (/jwt expired|invalid jwt|refresh token/i.test(message) || status === 401) {
     return 'Sesi Anda berakhir. Silakan masuk kembali.'
   }

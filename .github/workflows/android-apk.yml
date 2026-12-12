@@ -34,11 +34,30 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_jWxMAweEJpWEdNDvkpfcaw_A_jaYxr-' }}
           VITE_ENABLE_SIGNUP: ${{ inputs.enable_signup && 'true' || 'false' }}
         run: |
+          # Nilai bawaan proyek ini (publik). Dipakai bila variabel/secret kosong atau rusak.
+          DEFAULT_URL='https://muytiirmhnavflhadcpk.supabase.co'
+          DEFAULT_KEY='sb_publishable_jWxMAweEJpWEdNDvkpfcaw_A_jaYxr-'
+
+          # Buang spasi, baris baru, dan tanda kutip yang sering ikut tersalin.
+          clean() { printf '%s' "$1" | tr -d ' \t\r\n"'"'"; }
+          VITE_SUPABASE_URL="$(clean "$VITE_SUPABASE_URL")"
+          VITE_SUPABASE_PUBLISHABLE_KEY="$(clean "$VITE_SUPABASE_PUBLISHABLE_KEY")"
+
           case "$VITE_SUPABASE_PUBLISHABLE_KEY" in
             sb_secret_*) echo "::error::Secret key terdeteksi. Hanya publishable key yang boleh dipakai di aplikasi."; exit 1 ;;
           esac
-          [ -n "$VITE_SUPABASE_URL" ] && [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::URL atau publishable key kosong."; exit 1; }
-          echo "Supabase: $VITE_SUPABASE_URL, signup=$VITE_ENABLE_SIGNUP"
+
+          if [ "${#VITE_SUPABASE_PUBLISHABLE_KEY}" -ne "${#DEFAULT_KEY}" ] || [[ "$VITE_SUPABASE_PUBLISHABLE_KEY" != sb_publishable_* ]]; then
+            echo "::warning::Publishable key dari variabel tidak valid (panjang ${#VITE_SUPABASE_PUBLISHABLE_KEY}, seharusnya ${#DEFAULT_KEY}). Memakai nilai bawaan proyek."
+            VITE_SUPABASE_PUBLISHABLE_KEY="$DEFAULT_KEY"
+          fi
+          if ! [[ "$VITE_SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]]; then
+            echo "::warning::URL dari variabel tidak valid. Memakai nilai bawaan proyek."
+            VITE_SUPABASE_URL="$DEFAULT_URL"
+          fi
+          export VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY
+
+          echo "Supabase: $VITE_SUPABASE_URL, panjang kunci=${#VITE_SUPABASE_PUBLISHABLE_KEY}, signup=$VITE_ENABLE_SIGNUP"
           npm run android:sync
       - name: Build APK debug
         working-directory: web/android
