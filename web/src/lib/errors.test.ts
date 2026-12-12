@@ -81,6 +81,7 @@ describe('toUserMessage', () => {
   it('menangani jaringan putus, sesi berakhir, dan batas laju', () => {
     expect(toUserMessage(new TypeError('Failed to fetch'))).toMatch(/koneksi internet/)
     expect(toUserMessage({ message: 'JWT expired', status: 401 })).toMatch(/Sesi Anda berakhir/)
+    expect(toUserMessage({ message: 'Invalid API key', status: 401 })).toMatch(/Kunci API aplikasi ditolak/)
     expect(toUserMessage({ message: 'x', status: 429 })).toMatch(/Terlalu banyak/)
   })
 
