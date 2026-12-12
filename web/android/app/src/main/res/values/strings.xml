@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EDISON</string>
+    <string name="title_activity_main">EDISON</string>
+    <string name="package_name">id.edison.bm</string>
+    <string name="custom_url_scheme">id.edison.bm</string>
+</resources>
