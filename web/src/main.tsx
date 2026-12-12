@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { env } from '@/lib/env'
+import { BUILD_LABEL } from '@/lib/build-info'
 
 const rootEl = document.getElementById('root')
 if (!rootEl) throw new Error('Elemen #root tidak ditemukan')
@@ -19,8 +20,10 @@ async function start() {
           ))}
         </ul>
         <p className="mt-4 text-sm text-slate-600">
-          Perbaiki berkas <code>web/.env</code> (lihat <code>web/.env.example</code>) lalu muat ulang.
+          Nilai ini dibaku saat build. Di komputer: perbaiki <code>web/.env</code> (lihat{' '}
+          <code>web/.env.example</code>) lalu muat ulang. Di APK: bangun ulang lewat workflow Android APK.
         </p>
+        <p className="mt-6 text-xs text-slate-400">Build: {BUILD_LABEL}</p>
       </div>,
     )
     return

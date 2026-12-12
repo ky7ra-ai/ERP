@@ -27,12 +27,19 @@ jobs:
           java-version: 21
       - run: npm ci
       - name: Build web + sinkronkan ke proyek Android
-        # Hanya nilai publik. Atur di Settings > Secrets and variables > Actions > Variables.
+        # Hanya nilai publik (URL proyek dan publishable key; keduanya memang dirancang tampil di klien).
+        # Urutan: variabel repositori -> secret repositori -> nilai bawaan proyek ini.
         env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL || 'https://muytiirmhnavflhadcpk.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_jWxMAweEJpWEdNDvkpfcaw_A_jaYxr-' }}
           VITE_ENABLE_SIGNUP: ${{ inputs.enable_signup && 'true' || 'false' }}
-        run: npm run android:sync
+        run: |
+          case "$VITE_SUPABASE_PUBLISHABLE_KEY" in
+            sb_secret_*) echo "::error::Secret key terdeteksi. Hanya publishable key yang boleh dipakai di aplikasi."; exit 1 ;;
+          esac
+          [ -n "$VITE_SUPABASE_URL" ] && [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || { echo "::error::URL atau publishable key kosong."; exit 1; }
+          echo "Supabase: $VITE_SUPABASE_URL, signup=$VITE_ENABLE_SIGNUP"
+          npm run android:sync
       - name: Build APK debug
         working-directory: web/android
         run: ./gradlew assembleDebug
