@@ -1,3 +1,4 @@
+import { BUILD_LABEL } from '@/lib/build-info'
 import type { ReactNode } from 'react'
 import { Zap } from 'lucide-react'
 import { cn } from '@/lib/cn'
@@ -24,6 +25,7 @@ export function CenteredCard({ children, wide = false }: { children: ReactNode; 
       <div className={cn('w-full rounded-2xl bg-white p-6 shadow-2xl sm:p-8', wide ? 'max-w-lg' : 'max-w-md')}>
         {children}
       </div>
+      <p className="mt-6 text-xs text-slate-500">Build: {BUILD_LABEL}</p>
     </div>
   )
 }

@@ -9,3 +9,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** Diisi saat build lewat `define` di vite.config.ts. */
+declare const __APP_BUILD__: string
