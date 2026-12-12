@@ -1,0 +1,162 @@
+import { lazy } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from '@/lib/queryClient'
+import { AuthProvider } from '@/auth/AuthProvider'
+import { SessionGate } from '@/auth/SessionGate'
+import { RequirePermission } from '@/auth/permissions'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { ToastProvider } from '@/components/ui/toast'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+
+// Halaman dimuat sesuai kebutuhan agar bundel awal tetap kecil.
+const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const UnitsPage = lazy(() => import('@/features/master/UnitsPage').then((m) => ({ default: m.UnitsPage })))
+const CategoriesPage = lazy(() => import('@/features/master/CategoriesPage').then((m) => ({ default: m.CategoriesPage })))
+const BrandsPage = lazy(() => import('@/features/master/BrandsPage').then((m) => ({ default: m.BrandsPage })))
+const WarehousesPage = lazy(() => import('@/features/master/WarehousesPage').then((m) => ({ default: m.WarehousesPage })))
+const ProductsPage = lazy(() => import('@/features/products/ProductsPage').then((m) => ({ default: m.ProductsPage })))
+const ProductFormPage = lazy(() => import('@/features/products/ProductFormPage').then((m) => ({ default: m.ProductFormPage })))
+const CompanyPage = lazy(() => import('@/features/settings/CompanyPage').then((m) => ({ default: m.CompanyPage })))
+const UsersPage = lazy(() => import('@/features/settings/UsersPage').then((m) => ({ default: m.UsersPage })))
+const RolesPage = lazy(() => import('@/features/settings/RolesPage').then((m) => ({ default: m.RolesPage })))
+const AuditPage = lazy(() => import('@/features/settings/AuditPage').then((m) => ({ default: m.AuditPage })))
+const SuppliersPage = lazy(() => import('@/features/master/PartyPage').then((m) => ({ default: m.SuppliersPage })))
+const CustomersPage = lazy(() => import('@/features/master/PartyPage').then((m) => ({ default: m.CustomersPage })))
+
+export function App() {
+  return (
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <BrowserRouter>
+            <AuthProvider>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route element={<SessionGate />}>
+                  <Route element={<AppLayout />}>
+                    <Route
+                      index
+                      element={
+                        <RequirePermission permission="dashboard.view">
+                          <DashboardPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="produk"
+                      element={
+                        <RequirePermission permission="products.view">
+                          <ProductsPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="produk/baru"
+                      element={
+                        <RequirePermission permission="products.create">
+                          <ProductFormPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="produk/:id"
+                      element={
+                        <RequirePermission permission="products.view">
+                          <ProductFormPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/satuan"
+                      element={
+                        <RequirePermission permission="master.view">
+                          <UnitsPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/kategori"
+                      element={
+                        <RequirePermission permission="master.view">
+                          <CategoriesPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/merek"
+                      element={
+                        <RequirePermission permission="master.view">
+                          <BrandsPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/gudang"
+                      element={
+                        <RequirePermission permission="master.view">
+                          <WarehousesPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/supplier"
+                      element={
+                        <RequirePermission permission="suppliers.view">
+                          <SuppliersPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="master/pelanggan"
+                      element={
+                        <RequirePermission permission="customers.view">
+                          <CustomersPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pengaturan/perusahaan"
+                      element={
+                        <RequirePermission permission="settings.view">
+                          <CompanyPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pengaturan/pengguna"
+                      element={
+                        <RequirePermission permission="users.view">
+                          <UsersPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pengaturan/role"
+                      element={
+                        <RequirePermission permission="roles.view">
+                          <RolesPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pengaturan/audit"
+                      element={
+                        <RequirePermission permission="audit.view">
+                          <AuditPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route path="*" element={<NotFoundPage />} />
+                  </Route>
+                </Route>
+              </Routes>
+            </AuthProvider>
+          </BrowserRouter>
+        </ToastProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
+  )
+}
