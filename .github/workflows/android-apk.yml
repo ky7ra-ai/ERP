@@ -2,6 +2,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      enable_signup:
+        description: 'Tampilkan tab Daftar (hanya untuk membuat akun OWNER pertama)'
+        type: boolean
+        default: false
 
 jobs:
   apk:
@@ -26,7 +31,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_ENABLE_SIGNUP: 'false'
+          VITE_ENABLE_SIGNUP: ${{ inputs.enable_signup && 'true' || 'false' }}
         run: npm run android:sync
       - name: Build APK debug
         working-directory: web/android
