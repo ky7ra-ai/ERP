@@ -12,7 +12,10 @@ import { LoginPage } from '@/pages/LoginPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
 // Halaman dimuat sesuai kebutuhan agar bundel awal tetap kecil.
-const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const KasirPage = lazy(() => import('@/features/hub/KasirPage').then((m) => ({ default: m.KasirPage })))
+const StokPage = lazy(() => import('@/features/hub/StokPage').then((m) => ({ default: m.StokPage })))
+const LainnyaPage = lazy(() => import('@/features/hub/LainnyaPage').then((m) => ({ default: m.LainnyaPage })))
+const AkunPage = lazy(() => import('@/features/hub/AkunPage').then((m) => ({ default: m.AkunPage })))
 const UnitsPage = lazy(() => import('@/features/master/UnitsPage').then((m) => ({ default: m.UnitsPage })))
 const CategoriesPage = lazy(() => import('@/features/master/CategoriesPage').then((m) => ({ default: m.CategoriesPage })))
 const BrandsPage = lazy(() => import('@/features/master/BrandsPage').then((m) => ({ default: m.BrandsPage })))
@@ -37,14 +40,10 @@ export function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route element={<SessionGate />}>
                   <Route element={<AppLayout />}>
-                    <Route
-                      index
-                      element={
-                        <RequirePermission permission="dashboard.view">
-                          <DashboardPage />
-                        </RequirePermission>
-                      }
-                    />
+                    <Route index element={<KasirPage />} />
+                    <Route path="stok" element={<StokPage />} />
+                    <Route path="lainnya" element={<LainnyaPage />} />
+                    <Route path="akun" element={<AkunPage />} />
                     <Route
                       path="produk"
                       element={

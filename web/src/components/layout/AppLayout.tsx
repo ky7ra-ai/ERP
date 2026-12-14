@@ -1,147 +1,77 @@
-import { Suspense, useEffect, useMemo, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
-import { LogOut, Menu, X } from 'lucide-react'
+import { Suspense } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/cn'
-import { useAccess, useAuth } from '@/auth/auth-context'
+import { useAccess } from '@/auth/auth-context'
 import { Brand } from '@/components/layout/Brand'
 import { NotificationBell } from '@/components/layout/NotificationBell'
-import { visibleNav } from '@/components/layout/nav'
-import { IconButton } from '@/components/ui/button'
+import { activeTab, TABS } from '@/components/layout/tabs'
 import { LoadingBlock } from '@/components/ui/card'
-import { useToast } from '@/components/ui/toast-context'
-import { toUserMessage } from '@/lib/errors'
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { can } = useAccess()
-  const groups = useMemo(() => visibleNav(can), [can])
+/** Navbar bawah (ponsel) / rel kiri (layar lebar) dengan empat tab. */
+function TabBar({ vertical = false }: { vertical?: boolean }) {
+  const { pathname } = useLocation()
+  const current = activeTab(pathname)
 
   return (
-    <nav aria-label="Menu utama" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-      {groups.map((g, i) => (
-        <div key={g.label ?? `g${i}`}>
-          {g.label && (
-            <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{g.label}</p>
-          )}
-          <ul className="space-y-0.5">
-            {g.items.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  onClick={onNavigate}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'bg-brand-500 text-slate-950'
-                        : 'text-slate-300 hover:bg-slate-800 hover:text-white',
-                    )
-                  }
-                >
-                  <item.icon className="size-4.5 shrink-0" aria-hidden />
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <nav
+      aria-label="Menu utama"
+      className={cn(vertical ? 'flex flex-col gap-1 px-2 py-3' : 'grid grid-cols-4 gap-1 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]')}
+    >
+      {TABS.map((tab) => {
+        const active = current?.to === tab.to
+        return (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.to === '/'}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors',
+              vertical && 'py-3',
+              active ? 'bg-brand-50 text-brand-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800',
+            )}
+          >
+            <tab.icon className="size-6" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
+            {tab.label}
+          </NavLink>
+        )
+      })}
     </nav>
   )
 }
 
 export function AppLayout() {
   const { access } = useAccess()
-  const { signOut } = useAuth()
-  const toast = useToast()
-  const [drawer, setDrawer] = useState(false)
-
-  useEffect(() => {
-    if (!drawer) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false)
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [drawer])
-
-  async function handleSignOut() {
-    try {
-      await signOut()
-    } catch (e) {
-      toast.error('Gagal keluar', toUserMessage(e))
-    }
-  }
-
-  const initials = access.fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('')
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      {/* Sidebar desktop */}
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-slate-900 lg:flex">
-        <div className="border-b border-slate-800 px-4 py-4">
-          <Brand inverted />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[6rem_1fr]">
+      {/* Rel kiri untuk layar lebar */}
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex justify-center border-b border-slate-100 py-4">
+          <Brand compact />
         </div>
-        <SidebarNav />
-        <div className="border-t border-slate-800 px-4 py-3">
-          <p className="truncate text-xs text-slate-400">{access.companyName}</p>
-        </div>
+        <TabBar vertical />
       </aside>
-
-      {/* Laci seluler */}
-      {drawer && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button
-            type="button"
-            aria-label="Tutup menu"
-            className="absolute inset-0 bg-slate-950/60"
-            onClick={() => setDrawer(false)}
-          />
-          <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-slate-900">
-            <div className="flex items-center justify-between border-b border-slate-800 px-4 py-4">
-              <Brand inverted />
-              <IconButton label="Tutup menu" onClick={() => setDrawer(false)} className="text-slate-300 hover:bg-slate-800 hover:text-white">
-                <X className="size-5" />
-              </IconButton>
-            </div>
-            <SidebarNav onNavigate={() => setDrawer(false)} />
-          </aside>
-        </div>
-      )}
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
-          <IconButton label="Buka menu" onClick={() => setDrawer(true)} className="lg:hidden">
-            <Menu className="size-5" />
-          </IconButton>
-          <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-600 lg:hidden">{access.companyName}</p>
-          <div className="ml-auto flex items-center gap-1">
-            <NotificationBell />
-            <div className="ml-2 hidden items-center gap-2 sm:flex">
-              <div
-                aria-hidden
-                className="flex size-8 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white"
-              >
-                {initials || '?'}
-              </div>
-              <div className="leading-tight">
-                <p className="max-w-40 truncate text-sm font-medium text-slate-900">{access.fullName || 'Pengguna'}</p>
-                <p className="max-w-40 truncate text-xs text-slate-500">{access.roles.join(', ') || 'Tanpa role'}</p>
-              </div>
-            </div>
-            <IconButton label="Keluar" onClick={() => void handleSignOut()} className="ml-1">
-              <LogOut className="size-4.5" />
-            </IconButton>
+          <div className="lg:hidden">
+            <Brand compact />
           </div>
+          <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">{access.companyName}</p>
+          <NotificationBell />
         </header>
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+
+        <main className="min-w-0 flex-1 px-4 py-5 pb-28 sm:px-6 lg:px-8 lg:pb-8">
           <Suspense fallback={<LoadingBlock />}>
             <Outlet />
           </Suspense>
         </main>
+      </div>
+
+      {/* Navbar bawah untuk ponsel */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden">
+        <TabBar />
       </div>
     </div>
   )

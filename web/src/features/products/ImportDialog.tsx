@@ -134,7 +134,7 @@ function ImportBody({ onClose }: { onClose: () => void }) {
             />
             <label
               htmlFor="import-file"
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-medium text-slate-950 hover:bg-brand-400 has-[:focus-visible]:outline-2"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-400 has-[:focus-visible]:outline-2"
             >
               <Upload className="size-4" aria-hidden />
               Pilih berkas

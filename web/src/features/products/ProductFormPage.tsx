@@ -22,6 +22,7 @@ import {
   emptyFormValues,
   formValuesFromDetail,
   PRICE_FIELD,
+  productEditSchema,
   productSchema,
   type ProductFormValues,
 } from '@/features/products/product-form'
@@ -156,7 +157,7 @@ function ProductFormBody({ detail, lookups }: { detail: ProductDetail | null; lo
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<ProductFormValues>({ resolver: zodResolver(productSchema), defaultValues: defaults })
+  } = useForm<ProductFormValues>({ resolver: zodResolver(isEdit ? productEditSchema : productSchema), defaultValues: defaults })
   const alt = useFieldArray({ control, name: 'altUnits', keyName: 'key' })
 
   const warehouseId = useWatch({ control, name: 'warehouseId' })
@@ -246,8 +247,21 @@ function ProductFormBody({ detail, lookups }: { detail: ProductDetail | null; lo
         >
           <Section title="Informasi dasar">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="SKU" htmlFor="pf-sku" required error={err(errors.sku)} hint="Kode unik barang; disimpan huruf besar.">
-                <Input id="pf-sku" invalid={!!errors.sku} disabled={lockBasic} autoComplete="off" {...register('sku')} />
+              <Field
+                label="SKU"
+                htmlFor="pf-sku"
+                required={isEdit}
+                error={err(errors.sku)}
+                hint={isEdit ? 'Kode unik barang; disimpan huruf besar.' : 'Kosongkan untuk SKU otomatis (SKU-000001, dst.).'}
+              >
+                <Input
+                  id="pf-sku"
+                  invalid={!!errors.sku}
+                  disabled={lockBasic}
+                  autoComplete="off"
+                  placeholder={isEdit ? undefined : 'Otomatis'}
+                  {...register('sku')}
+                />
               </Field>
               <Field label="Barcode" htmlFor="pf-barcode" error={err(errors.barcode)}>
                 <Input id="pf-barcode" invalid={!!errors.barcode} disabled={lockBasic} autoComplete="off" {...register('barcode')} />
