@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-2 h-10 rounded-md bg-brand-500 px-4 text-sm font-medium text-slate-950 hover:bg-brand-400"
+          className="mt-2 h-10 rounded-md bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-400"
         >
           Muat ulang
         </button>

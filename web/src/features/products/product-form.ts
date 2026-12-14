@@ -49,13 +49,16 @@ function optionalNumber(s: string): number | null {
   return n === null ? Number.NaN : n
 }
 
+const SKU_RE = /^[A-Z0-9._/-]{1,50}$/
+
 export const productSchema = z
   .object({
+    // Kosong = dibuatkan otomatis oleh database saat produk baru (lihat productEditSchema untuk ubah).
     sku: z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9._/-]{1,50}$/, 'SKU 1–50 karakter: huruf besar, angka, titik, garis, garis miring'),
+      .refine((v) => v === '' || SKU_RE.test(v), 'SKU 1–50 karakter: huruf besar, angka, titik, garis, garis miring'),
     name: z.string().trim().min(1, 'Nama barang wajib diisi').max(200, 'Maksimal 200 karakter'),
     barcode: z
       .string()
@@ -122,6 +125,11 @@ export const productSchema = z
     })
   })
 
+/** Saat mengubah produk, SKU wajib ada (SKU otomatis hanya untuk produk baru). */
+export const productEditSchema = productSchema.superRefine((v, ctx) => {
+  if (v.sku === '') ctx.addIssue({ code: 'custom', path: ['sku'], message: 'SKU wajib diisi' })
+})
+
 export function emptyFormValues(defaults: Partial<Pick<ProductFormValues, 'baseUnitId' | 'warehouseId'>> = {}): ProductFormValues {
   return {
     sku: '',
@@ -177,7 +185,6 @@ export function formValuesFromDetail(d: ProductDetail): ProductFormValues {
 /** Kolom tabel `products` yang dikirim saat menyimpan. Satuan dasar hanya disertakan saat membuat. */
 export function buildProductRow(v: ProductFormValues, mode: 'create' | 'edit'): Record<string, unknown> {
   const row: Record<string, unknown> = {
-    sku: v.sku.trim().toUpperCase(),
     name: v.name.trim(),
     barcode: emptyToNull(v.barcode),
     description: emptyToNull(v.description),
@@ -190,6 +197,9 @@ export function buildProductRow(v: ProductFormValues, mode: 'create' | 'edit'): 
     main_supplier_id: emptyToNull(v.supplierId),
   }
   if (mode === 'create') row.base_unit_id = v.baseUnitId
+  // SKU kosong pada produk baru tidak dikirim sama sekali agar trigger database membuatkannya.
+  const sku = v.sku.trim().toUpperCase()
+  if (sku !== '' || mode === 'edit') row.sku = sku
   return row
 }
 

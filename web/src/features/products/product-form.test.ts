@@ -5,6 +5,7 @@ import {
   diffUnits,
   emptyFormValues,
   formValuesFromDetail,
+  productEditSchema,
   productSchema,
   type ProductFormValues,
 } from './product-form'
@@ -25,8 +26,15 @@ describe('productSchema', () => {
     if (r.success) expect(r.data.sku).toBe('ABC-1')
   })
 
-  it('menolak SKU/nama/satuan kosong dan SKU berkarakter terlarang', () => {
-    expect(issues(valid({ sku: '' })).join()).toMatch(/sku/)
+  it('SKU boleh kosong saat membuat (otomatis) tetapi wajib saat mengubah', () => {
+    expect(issues(valid({ sku: '' }))).toEqual([])
+    const r = productEditSchema.safeParse(valid({ sku: '' }))
+    expect(r.success).toBe(false)
+    if (!r.success) expect(r.error.issues.map((i) => i.path.join('.'))).toContain('sku')
+    expect(productEditSchema.safeParse(valid({ sku: 'abc-1' })).success).toBe(true)
+  })
+
+  it('menolak nama/satuan kosong dan SKU berkarakter terlarang', () => {
     expect(issues(valid({ sku: 'A B' })).join()).toMatch(/sku/)
     expect(issues(valid({ sku: 'A;DROP' })).join()).toMatch(/sku/)
     expect(issues(valid({ name: '  ' })).join()).toMatch(/name/)
@@ -74,6 +82,15 @@ describe('productSchema', () => {
 })
 
 describe('buildProductRow', () => {
+  it('produk baru tanpa SKU tidak mengirim kolom sku (dibuat database)', () => {
+    const row = buildProductRow(valid({ sku: '  ' }), 'create')
+    expect('sku' in row).toBe(false)
+  })
+
+  it('mengubah produk selalu mengirim SKU', () => {
+    expect(buildProductRow(valid({ sku: 'x-1' }), 'edit').sku).toBe('X-1')
+  })
+
   it('mengubah teks kosong menjadi null dan memangkas nilai', () => {
     const row = buildProductRow(valid({ sku: ' abc-1 ', barcode: '', description: ' ', minStock: '' }), 'create')
     expect(row).toMatchObject({
