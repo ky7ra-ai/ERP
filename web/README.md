@@ -7,7 +7,10 @@ menyembunyikan menu dan tombol sesuai `my_access()`.
 Cakupan saat ini (Tahap 1–2 database): login, pendirian perusahaan pertama, dashboard, master data
 (satuan, kategori, merek, gudang + lokasi rak, supplier, pelanggan), produk (daftar, form, harga per
 kanal, harga modal, satuan alternatif, foto, arsip, impor/ekspor Excel, riwayat harga), serta
-pengaturan (perusahaan, pengguna, role & izin, audit log).
+pengaturan (perusahaan, pengguna, role & izin, audit log), serta **Manajemen Stok** (lihat di bawah).
+
+Navigasi: 4 tab bawah — **Kasir** (POS + Dashboard), **Stok** (Manajemen Produk & Manajemen Stok),
+**Lainnya** (Pembelian, Keuangan, Akuntansi, Laporan; masih "Segera"), **Akun** (pengguna, info aplikasi, keluar).
 
 ## Menjalankan
 
@@ -65,7 +68,7 @@ kode yang terdampak.
 src/
   auth/         sesi, my_access(), SessionGate, RequirePermission/Can
   components/   ui (Button, Form, Modal, Table, …), layout (AppLayout, nav)
-  features/     dashboard, master, products, settings — satu folder per modul
+  features/     hub (4 tab), dashboard, master, products, stock, settings — satu folder per modul
   lib/          env, supabase, format, parse, errors (pesan Indonesia), katalog izin
   pages/        login, penyiapan, 404
   types/        database.ts (dihasilkan)
@@ -75,6 +78,22 @@ Aturan yang dijaga di UI sesuai database: produk tidak dihapus tetapi diarsipkan
 satuan dasar produk tidak dapat diubah; harga modal hanya tampil/ubah dengan izin
 `inventory.view_cost`; impor Excel bersifat semua-atau-tidak-sama-sekali (maks. 5.000 baris) dan tidak
 mengimpor stok awal; foto produk maks. 2 MB (JPEG/PNG/WebP) di bucket privat dengan URL bertanda tangan.
+
+## Manajemen Stok
+
+Stok hanya lahir dari **dokumen stok** (saldo awal, stok masuk, stok keluar, penyesuaian, opname). Semua
+ditulis lewat RPC `post_stock_document` / `post_stocktake` yang memeriksa izin, mengunci saldo, dan menulis
+**buku besar stok yang tidak dapat diubah** (`stock_ledger`). Klien hanya membaca tabel stok.
+
+- **HPP** memakai rata-rata bergerak per produk per gudang; nilai persediaan = `total_value`. Biaya dipisah ke
+  tabel `*_costs` sehingga hanya terbaca dengan izin `inventory.view_cost`.
+- Stok **tidak boleh negatif**; koreksi lewat penyesuaian atau opname, bukan edit/hapus riwayat.
+- Jumlah disimpan dalam **satuan dasar**; satuan alternatif dikonversi memakai faktor produk.
+- Pengiriman dokumen memakai **idempotency key** sehingga coba ulang tidak menggandakan dokumen.
+- **Opname**: sesi mencuplik produk aktif (opsional per kategori), hasil hitung disimpan bertahap, dan saat
+  diposting selisih dihitung terhadap saldo *saat itu* (bukan cuplikan) agar transaksi selama menghitung tetap benar.
+- Rute: `/stok/tersedia`, `/stok/masuk`, `/stok/keluar`, `/stok/penyesuaian`, `/stok/saldo-awal`,
+  `/stok/riwayat`, `/stok/kartu/:produk`, `/stok/dokumen/:id`, `/stok/opname`, `/stok/opname/:id`.
 
 ## Membangun APK (Android)
 

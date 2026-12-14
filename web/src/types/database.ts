@@ -666,6 +666,30 @@ export type Database = {
           },
         ]
       }
+      product_sku_counters: {
+        Row: {
+          company_id: string
+          last_value: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          last_value?: number
+        }
+        Update: {
+          company_id?: string
+          last_value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_sku_counters_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_units: {
         Row: {
           barcode: string | null
@@ -957,6 +981,454 @@ export type Database = {
           },
         ]
       }
+      stock_balance_costs: {
+        Row: {
+          company_id: string
+          product_id: string
+          total_value: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          product_id: string
+          total_value?: number
+          warehouse_id: string
+        }
+        Update: {
+          company_id?: string
+          product_id?: string
+          total_value?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_balance_costs_warehouse_id_product_id_fkey"
+            columns: ["warehouse_id", "product_id"]
+            isOneToOne: true
+            referencedRelation: "stock_balances"
+            referencedColumns: ["warehouse_id", "product_id"]
+          },
+        ]
+      }
+      stock_balances: {
+        Row: {
+          company_id: string
+          product_id: string
+          qty: number
+          updated_at: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          product_id: string
+          qty?: number
+          updated_at?: string
+          warehouse_id: string
+        }
+        Update: {
+          company_id?: string
+          product_id?: string
+          qty?: number
+          updated_at?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_balances_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_balances_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      stock_document_lines: {
+        Row: {
+          company_id: string
+          document_id: string
+          factor: number
+          id: string
+          line_no: number
+          note: string | null
+          product_id: string
+          qty_base: number
+          quantity: number
+          unit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          document_id: string
+          factor: number
+          id?: string
+          line_no: number
+          note?: string | null
+          product_id: string
+          qty_base: number
+          quantity: number
+          unit_id: string
+        }
+        Update: {
+          company_id?: string
+          document_id?: string
+          factor?: number
+          id?: string
+          line_no?: number
+          note?: string | null
+          product_id?: string
+          qty_base?: number
+          quantity?: number
+          unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_document_lines_company_id_document_id_fkey"
+            columns: ["company_id", "document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_document_lines_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_document_lines_company_id_unit_id_fkey"
+            columns: ["company_id", "unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      stock_documents: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          doc_date: string
+          doc_number: string
+          doc_type: string
+          id: string
+          notes: string | null
+          reason: string | null
+          stocktake_id: string | null
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_date: string
+          doc_number: string
+          doc_type: string
+          id?: string
+          notes?: string | null
+          reason?: string | null
+          stocktake_id?: string | null
+          warehouse_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_date?: string
+          doc_number?: string
+          doc_type?: string
+          id?: string
+          notes?: string | null
+          reason?: string | null
+          stocktake_id?: string | null
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_documents_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_documents_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_documents_stocktake_fk"
+            columns: ["company_id", "stocktake_id"]
+            isOneToOne: false
+            referencedRelation: "stocktakes"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      stock_ledger: {
+        Row: {
+          balance_qty: number
+          company_id: string
+          created_at: string
+          created_by: string | null
+          document_id: string
+          id: number
+          line_id: string
+          movement_date: string
+          movement_type: string
+          product_id: string
+          qty_change: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance_qty: number
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          document_id: string
+          id?: never
+          line_id: string
+          movement_date: string
+          movement_type: string
+          product_id: string
+          qty_change: number
+          warehouse_id: string
+        }
+        Update: {
+          balance_qty?: number
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          document_id?: string
+          id?: never
+          line_id?: string
+          movement_date?: string
+          movement_type?: string
+          product_id?: string
+          qty_change?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_ledger_company_id_document_id_fkey"
+            columns: ["company_id", "document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_ledger_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_ledger_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      stock_ledger_costs: {
+        Row: {
+          balance_value: number
+          company_id: string
+          ledger_id: number
+          unit_cost: number
+          value_change: number
+        }
+        ComputedFields: never
+        Insert: {
+          balance_value: number
+          company_id: string
+          ledger_id: number
+          unit_cost: number
+          value_change: number
+        }
+        Update: {
+          balance_value?: number
+          company_id?: string
+          ledger_id?: number
+          unit_cost?: number
+          value_change?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_ledger_costs_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: true
+            referencedRelation: "stock_ledger"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_line_costs: {
+        Row: {
+          company_id: string
+          line_id: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          line_id: string
+          unit_cost: number
+        }
+        Update: {
+          company_id?: string
+          line_id?: string
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_line_costs_line_id_fkey"
+            columns: ["line_id"]
+            isOneToOne: true
+            referencedRelation: "stock_document_lines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stocktake_lines: {
+        Row: {
+          balance_at_post: number | null
+          company_id: string
+          counted_at: string | null
+          counted_by: string | null
+          counted_qty: number | null
+          diff_qty: number | null
+          id: string
+          note: string | null
+          product_id: string
+          stocktake_id: string
+          system_qty: number
+        }
+        ComputedFields: never
+        Insert: {
+          balance_at_post?: number | null
+          company_id: string
+          counted_at?: string | null
+          counted_by?: string | null
+          counted_qty?: number | null
+          diff_qty?: number | null
+          id?: string
+          note?: string | null
+          product_id: string
+          stocktake_id: string
+          system_qty?: number
+        }
+        Update: {
+          balance_at_post?: number | null
+          company_id?: string
+          counted_at?: string | null
+          counted_by?: string | null
+          counted_qty?: number | null
+          diff_qty?: number | null
+          id?: string
+          note?: string | null
+          product_id?: string
+          stocktake_id?: string
+          system_qty?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocktake_lines_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stocktake_lines_company_id_stocktake_id_fkey"
+            columns: ["company_id", "stocktake_id"]
+            isOneToOne: false
+            referencedRelation: "stocktakes"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      stocktakes: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          doc_number: string
+          document_id: string | null
+          id: string
+          notes: string | null
+          posted_at: string | null
+          posted_by: string | null
+          status: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_number: string
+          document_id?: string | null
+          id?: string
+          notes?: string | null
+          posted_at?: string | null
+          posted_by?: string | null
+          status?: string
+          warehouse_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_number?: string
+          document_id?: string | null
+          id?: string
+          notes?: string | null
+          posted_at?: string | null
+          posted_by?: string | null
+          status?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stocktakes_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stocktakes_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "stocktakes_document_fk"
+            columns: ["company_id", "document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string | null
@@ -1241,11 +1713,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_stocktake: { Args: { p_stocktake_id: string }; Returns: undefined }
+      create_stocktake: {
+        Args: {
+          p_category_id?: string
+          p_notes?: string
+          p_warehouse_id: string
+        }
+        Returns: string
+      }
       import_products: {
         Args: { p_dry_run?: boolean; p_rows: Json }
         Returns: Json
       }
       my_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      post_stock_document: {
+        Args: {
+          p_doc_date?: string
+          p_idempotency_key?: string
+          p_lines: Json
+          p_notes?: string
+          p_reason?: string
+          p_type: string
+          p_warehouse_id: string
+        }
+        Returns: Json
+      }
+      post_stocktake: {
+        Args: { p_notes?: string; p_stocktake_id: string }
+        Returns: Json
+      }
+      save_stocktake_counts: {
+        Args: { p_counts: Json; p_stocktake_id: string }
+        Returns: number
+      }
       set_product_status: {
         Args: { p_product_id: string; p_reason?: string; p_status: string }
         Returns: undefined
@@ -1254,6 +1755,28 @@ export type Database = {
         Args: { p_company_name: string; p_full_name?: string }
         Returns: string
       }
+      stock_overview: {
+        Args: {
+          p_filter?: string
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_warehouse_id?: string
+        }
+        Returns: {
+          avg_cost: number
+          barcode: string
+          min_stock: number
+          name: string
+          product_id: string
+          qty: number
+          sku: string
+          total_count: number
+          total_value: number
+          unit_code: string
+        }[]
+      }
+      stock_summary: { Args: { p_warehouse_id?: string }; Returns: Json }
       update_product_prices: {
         Args: {
           p_cost?: number
