@@ -22,6 +22,18 @@ const BrandsPage = lazy(() => import('@/features/master/BrandsPage').then((m) =>
 const WarehousesPage = lazy(() => import('@/features/master/WarehousesPage').then((m) => ({ default: m.WarehousesPage })))
 const ProductsPage = lazy(() => import('@/features/products/ProductsPage').then((m) => ({ default: m.ProductsPage })))
 const ProductFormPage = lazy(() => import('@/features/products/ProductFormPage').then((m) => ({ default: m.ProductFormPage })))
+const StockAvailablePage = lazy(() => import('@/features/stock/StockAvailablePage').then((m) => ({ default: m.StockAvailablePage })))
+const StockDocumentPage = lazy(() => import('@/features/stock/StockDocumentPage').then((m) => ({ default: m.StockDocumentPage })))
+const StockDocumentDetailPage = lazy(() => import('@/features/stock/StockDocumentDetailPage').then((m) => ({ default: m.StockDocumentDetailPage })))
+const StockCardPage = lazy(() => import('@/features/stock/StockCardPage').then((m) => ({ default: m.StockCardPage })))
+const MovementsPage = lazy(() => import('@/features/stock/MovementsPage').then((m) => ({ default: m.MovementsPage })))
+const StocktakeListPage = lazy(() => import('@/features/stock/StocktakeListPage').then((m) => ({ default: m.StocktakeListPage })))
+const StocktakePage = lazy(() => import('@/features/stock/StocktakePage').then((m) => ({ default: m.StocktakePage })))
+const PurchaseListPage = lazy(() => import('@/features/purchasing/PurchaseListPage').then((m) => ({ default: m.PurchaseListPage })))
+const PurchaseFormPage = lazy(() => import('@/features/purchasing/PurchaseFormPage').then((m) => ({ default: m.PurchaseFormPage })))
+const PurchaseDetailPage = lazy(() => import('@/features/purchasing/PurchaseDetailPage').then((m) => ({ default: m.PurchaseDetailPage })))
+const PurchaseReturnPage = lazy(() => import('@/features/purchasing/PurchaseReturnPage').then((m) => ({ default: m.PurchaseReturnPage })))
+const PayablesPage = lazy(() => import('@/features/purchasing/PayablesPage').then((m) => ({ default: m.PayablesPage })))
 const CompanyPage = lazy(() => import('@/features/settings/CompanyPage').then((m) => ({ default: m.CompanyPage })))
 const UsersPage = lazy(() => import('@/features/settings/UsersPage').then((m) => ({ default: m.UsersPage })))
 const RolesPage = lazy(() => import('@/features/settings/RolesPage').then((m) => ({ default: m.RolesPage })))
@@ -42,6 +54,126 @@ export function App() {
                   <Route element={<AppLayout />}>
                     <Route index element={<KasirPage />} />
                     <Route path="stok" element={<StokPage />} />
+                    <Route
+                      path="stok/tersedia"
+                      element={
+                        <RequirePermission permission="inventory.view">
+                          <StockAvailablePage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/masuk"
+                      element={
+                        <RequirePermission permission="inventory.receive">
+                          <StockDocumentPage type="receipt" />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/keluar"
+                      element={
+                        <RequirePermission permission="inventory.adjust">
+                          <StockDocumentPage type="issue" />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/penyesuaian"
+                      element={
+                        <RequirePermission permission="inventory.adjust">
+                          <StockDocumentPage type="adjustment" />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/saldo-awal"
+                      element={
+                        <RequirePermission permission="inventory.receive">
+                          <StockDocumentPage type="opening" />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/riwayat"
+                      element={
+                        <RequirePermission permission="inventory.stockcard">
+                          <MovementsPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/kartu/:productId"
+                      element={
+                        <RequirePermission permission="inventory.stockcard">
+                          <StockCardPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/dokumen/:id"
+                      element={
+                        <RequirePermission permission="inventory.view">
+                          <StockDocumentDetailPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/opname"
+                      element={
+                        <RequirePermission permission="stocktake.view">
+                          <StocktakeListPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="stok/opname/:id"
+                      element={
+                        <RequirePermission permission="stocktake.view">
+                          <StocktakePage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PurchaseListPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/baru"
+                      element={
+                        <RequirePermission permission="purchases.post">
+                          <PurchaseFormPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/utang"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PayablesPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/:id"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PurchaseDetailPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/:id/retur"
+                      element={
+                        <RequirePermission permission="purchases.return">
+                          <PurchaseReturnPage />
+                        </RequirePermission>
+                      }
+                    />
                     <Route path="lainnya" element={<LainnyaPage />} />
                     <Route path="akun" element={<AkunPage />} />
                     <Route

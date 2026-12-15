@@ -1,4 +1,4 @@
-import { Boxes, ClipboardCheck, FolderTree, History, PackageMinus, PackagePlus, Package, Ruler, Tags, Warehouse, Calculator, Layers } from 'lucide-react'
+import { Boxes, ClipboardCheck, FolderTree, History, ListChecks, PackageMinus, PackagePlus, Package, Ruler, SlidersHorizontal, Tags, Warehouse } from 'lucide-react'
 import { useAccess } from '@/auth/auth-context'
 import { PageHeader } from '@/components/ui/card'
 import { useDocumentTitle } from '@/lib/hooks'
@@ -26,17 +26,15 @@ export function StokPage() {
       <HubSection
         title="Manajemen Stok"
         entries={[
-          { label: 'Stok masuk', icon: PackagePlus, soon: true },
-          { label: 'Stok keluar', icon: PackageMinus, soon: true },
-          { label: 'Stok tersedia', icon: Boxes, soon: true },
-          { label: 'Kartu stok & riwayat mutasi', icon: History, soon: true },
-          { label: 'Stock opname & penyesuaian', icon: ClipboardCheck, soon: true },
-          { label: 'Perhitungan HPP otomatis', icon: Calculator, soon: true },
+          can('inventory.view') ? { to: '/stok/tersedia', label: 'Stok tersedia', description: 'Jumlah, stok menipis/habis, nilai & HPP', icon: Boxes } : null,
+          can('inventory.receive') ? { to: '/stok/masuk', label: 'Stok masuk', description: 'Catat barang masuk, HPP otomatis', icon: PackagePlus } : null,
+          can('inventory.adjust') ? { to: '/stok/keluar', label: 'Stok keluar', description: 'Rusak, hilang, pemakaian sendiri', icon: PackageMinus } : null,
+          can('inventory.stockcard') ? { to: '/stok/riwayat', label: 'Riwayat mutasi & kartu stok', description: 'Semua pergerakan stok per barang', icon: History } : null,
+          can('stocktake.view') ? { to: '/stok/opname', label: 'Stock opname', description: 'Hitung fisik lalu sesuaikan stok', icon: ClipboardCheck } : null,
+          can('inventory.adjust') ? { to: '/stok/penyesuaian', label: 'Penyesuaian stok', description: 'Koreksi tambah/kurang dengan alasan', icon: SlidersHorizontal } : null,
+          can('inventory.receive') ? { to: '/stok/saldo-awal', label: 'Saldo awal', description: 'Stok awal saat mulai memakai aplikasi', icon: ListChecks } : null,
         ]}
       />
-      <p className="flex items-center gap-2 px-1 text-xs text-slate-500">
-        <Layers className="size-4" aria-hidden /> Menu bertanda &ldquo;Segera&rdquo; dibangun pada tahap berikutnya.
-      </p>
     </div>
   )
 }

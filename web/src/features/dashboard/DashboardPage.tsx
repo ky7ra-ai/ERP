@@ -23,6 +23,8 @@ import { useAccess } from '@/auth/auth-context'
 import { Badge, Card, EmptyState, ErrorState, LoadingBlock } from '@/components/ui/card'
 import { Table, TableWrap, Td, Th } from '@/components/ui/table'
 import type { PermissionCode } from '@/lib/permissions'
+import { useStockSummary } from '@/features/stock/queries'
+import { useSupplierPayables } from '@/features/purchasing/queries'
 
 interface StatDef {
   key: string
@@ -179,6 +181,8 @@ interface KpiDef {
   /** Modul yang menyediakan angka ini. */
   source: string
   primary?: boolean
+  /** Angka nyata bila modulnya sudah aktif; selain itu tampil "—". */
+  live?: { value: string; note: string }
 }
 
 // Angka ini bergantung pada tabel transaksi yang belum ada; tampil "—" dan diberi label sumbernya
@@ -206,8 +210,17 @@ function KpiCard({ def }: { def: KpiDef }) {
         <p className={def.primary ? 'text-sm text-brand-100' : 'text-sm text-slate-600'}>{def.label}</p>
         <def.icon className={def.primary ? 'size-5 text-brand-100' : 'size-5 text-brand-500'} aria-hidden />
       </div>
-      <p className={`mt-2 text-2xl font-semibold tabular-nums ${def.primary ? 'text-white' : 'text-slate-300'}`}>—</p>
-      <p className={`mt-1 text-xs ${def.primary ? 'text-brand-100' : 'text-slate-400'}`}>Aktif setelah modul {def.source}</p>
+      {def.live ? (
+        <>
+          <p className={`mt-2 truncate text-2xl font-semibold tabular-nums ${def.primary ? 'text-white' : 'text-slate-900'}`}>{def.live.value}</p>
+          <p className={`mt-1 text-xs ${def.primary ? 'text-brand-100' : 'text-slate-500'}`}>{def.live.note}</p>
+        </>
+      ) : (
+        <>
+          <p className={`mt-2 text-2xl font-semibold tabular-nums ${def.primary ? 'text-white' : 'text-slate-300'}`}>—</p>
+          <p className={`mt-1 text-xs ${def.primary ? 'text-brand-100' : 'text-slate-400'}`}>Aktif setelah modul {def.source}</p>
+        </>
+      )}
     </div>
   )
 }
@@ -252,13 +265,39 @@ function TopProductsPlaceholder() {
 export function DashboardSections() {
   const { can } = useAccess()
   const stats = STATS.filter((s) => can(s.permission))
+  const stock = useStockSummary('', can('inventory.view'))
+  const stockValue = stock.data?.totalValue
+  const payables = useSupplierPayables(can('purchases.view'))
+  const kpis = KPIS.map((k) => {
+    if (k.label === 'Nilai stok' && stock.data && stockValue !== null && stockValue !== undefined) {
+      return {
+        ...k,
+        live: {
+          value: formatRupiah(stockValue),
+          note: `${stock.data.inStockCount} barang tersedia${stock.data.lowStock > 0 ? ` · ${stock.data.lowStock} menipis` : ''}`,
+        },
+      }
+    }
+    if (k.label === 'Utang' && payables.data) {
+      const owed = payables.data.reduce((s, r) => s + r.balanceDue, 0)
+      const overdue = payables.data.reduce((s, r) => s + r.overdueAmount, 0)
+      return {
+        ...k,
+        live: {
+          value: formatRupiah(owed),
+          note: overdue > 0 ? `${formatRupiah(overdue)} jatuh tempo` : 'Utang ke supplier',
+        },
+      }
+    }
+    return k
+  })
 
   return (
     <div className="space-y-5">
       <section aria-label="Ringkasan bisnis">
         <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">Ringkasan</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {KPIS.map((k) => (
+          {kpis.map((k) => (
             <KpiCard key={k.label} def={k} />
           ))}
         </div>
