@@ -24,6 +24,7 @@ import { Badge, Card, EmptyState, ErrorState, LoadingBlock } from '@/components/
 import { Table, TableWrap, Td, Th } from '@/components/ui/table'
 import type { PermissionCode } from '@/lib/permissions'
 import { useStockSummary } from '@/features/stock/queries'
+import { useSupplierPayables } from '@/features/purchasing/queries'
 
 interface StatDef {
   key: string
@@ -266,17 +267,30 @@ export function DashboardSections() {
   const stats = STATS.filter((s) => can(s.permission))
   const stock = useStockSummary('', can('inventory.view'))
   const stockValue = stock.data?.totalValue
-  const kpis = KPIS.map((k) =>
-    k.label === 'Nilai stok' && stock.data && stockValue !== null && stockValue !== undefined
-      ? {
-          ...k,
-          live: {
-            value: formatRupiah(stockValue),
-            note: `${stock.data.inStockCount} barang tersedia${stock.data.lowStock > 0 ? ` · ${stock.data.lowStock} menipis` : ''}`,
-          },
-        }
-      : k,
-  )
+  const payables = useSupplierPayables(can('purchases.view'))
+  const kpis = KPIS.map((k) => {
+    if (k.label === 'Nilai stok' && stock.data && stockValue !== null && stockValue !== undefined) {
+      return {
+        ...k,
+        live: {
+          value: formatRupiah(stockValue),
+          note: `${stock.data.inStockCount} barang tersedia${stock.data.lowStock > 0 ? ` · ${stock.data.lowStock} menipis` : ''}`,
+        },
+      }
+    }
+    if (k.label === 'Utang' && payables.data) {
+      const owed = payables.data.reduce((s, r) => s + r.balanceDue, 0)
+      const overdue = payables.data.reduce((s, r) => s + r.overdueAmount, 0)
+      return {
+        ...k,
+        live: {
+          value: formatRupiah(owed),
+          note: overdue > 0 ? `${formatRupiah(overdue)} jatuh tempo` : 'Utang ke supplier',
+        },
+      }
+    }
+    return k
+  })
 
   return (
     <div className="space-y-5">

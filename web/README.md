@@ -95,6 +95,22 @@ ditulis lewat RPC `post_stock_document` / `post_stocktake` yang memeriksa izin, 
 - Rute: `/stok/tersedia`, `/stok/masuk`, `/stok/keluar`, `/stok/penyesuaian`, `/stok/saldo-awal`,
   `/stok/riwayat`, `/stok/kartu/:produk`, `/stok/dokumen/:id`, `/stok/opname`, `/stok/opname/:id`.
 
+## Pembelian Barang
+
+Faktur pembelian **diposting langsung = barang diterima** (tanpa PO/draf/penerimaan sebagian). Semua penulisan
+lewat RPC `post_purchase`, `record_purchase_payment`, `void_purchase_payment`, `post_purchase_return`; klien hanya
+membaca tabel `purchases*`. Ringkasan utang per supplier lewat `supplier_payables()`.
+
+- **Tunai** (lunas saat itu) atau **kredit** (jatuh tempo, default = termin supplier; uang muka opsional; cicilan
+  lewat tombol *Bayar*). Pembayaran salah catat dibatalkan (*void*), bukan dihapus.
+- Diskon faktur dan ongkir/biaya lain **dibagi ke tiap baris** sebanding nilainya (landed cost; sisa pembulatan ke
+  baris terbesar) sehingga HPP stok mencerminkan biaya sebenarnya. Pratinjau di formulir memakai rumus yang sama.
+- **Retur** terhadap faktur asli, pada nilai pembelian asli; hanya bila stok masih ada. Faktur tidak dapat diedit/dihapus.
+- Sisa utang = total − retur − dibayar; bisa negatif (lebih bayar) bila faktur lunas lalu diretur.
+- Nomor faktur supplier yang sama untuk supplier yang sama ditolak. Pengiriman memakai idempotency key.
+- Belum ada: PO, pajak/PPN, pencatatan ke kas/bank (menyusul di modul Keuangan).
+- Rute: `/pembelian`, `/pembelian/baru`, `/pembelian/utang`, `/pembelian/:id`, `/pembelian/:id/retur`.
+
 ## Membangun APK (Android)
 
 Aplikasi dibungkus dengan [Capacitor](https://capacitorjs.com) (folder `android/`); isinya sama dengan

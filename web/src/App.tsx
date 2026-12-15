@@ -29,6 +29,11 @@ const StockCardPage = lazy(() => import('@/features/stock/StockCardPage').then((
 const MovementsPage = lazy(() => import('@/features/stock/MovementsPage').then((m) => ({ default: m.MovementsPage })))
 const StocktakeListPage = lazy(() => import('@/features/stock/StocktakeListPage').then((m) => ({ default: m.StocktakeListPage })))
 const StocktakePage = lazy(() => import('@/features/stock/StocktakePage').then((m) => ({ default: m.StocktakePage })))
+const PurchaseListPage = lazy(() => import('@/features/purchasing/PurchaseListPage').then((m) => ({ default: m.PurchaseListPage })))
+const PurchaseFormPage = lazy(() => import('@/features/purchasing/PurchaseFormPage').then((m) => ({ default: m.PurchaseFormPage })))
+const PurchaseDetailPage = lazy(() => import('@/features/purchasing/PurchaseDetailPage').then((m) => ({ default: m.PurchaseDetailPage })))
+const PurchaseReturnPage = lazy(() => import('@/features/purchasing/PurchaseReturnPage').then((m) => ({ default: m.PurchaseReturnPage })))
+const PayablesPage = lazy(() => import('@/features/purchasing/PayablesPage').then((m) => ({ default: m.PayablesPage })))
 const CompanyPage = lazy(() => import('@/features/settings/CompanyPage').then((m) => ({ default: m.CompanyPage })))
 const UsersPage = lazy(() => import('@/features/settings/UsersPage').then((m) => ({ default: m.UsersPage })))
 const RolesPage = lazy(() => import('@/features/settings/RolesPage').then((m) => ({ default: m.RolesPage })))
@@ -126,6 +131,46 @@ export function App() {
                       element={
                         <RequirePermission permission="stocktake.view">
                           <StocktakePage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PurchaseListPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/baru"
+                      element={
+                        <RequirePermission permission="purchases.post">
+                          <PurchaseFormPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/utang"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PayablesPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/:id"
+                      element={
+                        <RequirePermission permission="purchases.view">
+                          <PurchaseDetailPage />
+                        </RequirePermission>
+                      }
+                    />
+                    <Route
+                      path="pembelian/:id/retur"
+                      element={
+                        <RequirePermission permission="purchases.return">
+                          <PurchaseReturnPage />
                         </RequirePermission>
                       }
                     />

@@ -1,4 +1,4 @@
-import { BookOpen, Banknote, BarChart3, Calculator, FileText, HandCoins, Landmark, PackageCheck, ReceiptText, Scale, Truck, Undo2, Users, Wallet } from 'lucide-react'
+import { BookOpen, Banknote, BarChart3, Calculator, FileText, HandCoins, Landmark, PackageCheck, ReceiptText, Scale, Truck, Users, Wallet } from 'lucide-react'
 import { useAccess } from '@/auth/auth-context'
 import { PageHeader } from '@/components/ui/card'
 import { useDocumentTitle } from '@/lib/hooks'
@@ -14,10 +14,10 @@ export function LainnyaPage() {
       <HubSection
         title="Pembelian Barang"
         entries={[
+          can('purchases.post') ? { to: '/pembelian/baru', label: 'Pembelian baru', description: 'Tunai atau kredit; barang langsung masuk gudang', icon: ReceiptText } : null,
+          can('purchases.view') ? { to: '/pembelian', label: 'Daftar pembelian', description: 'Faktur, pembayaran, dan retur pembelian', icon: PackageCheck } : null,
+          can('purchases.view') ? { to: '/pembelian/utang', label: 'Utang supplier', description: 'Sisa utang dan jatuh tempo', icon: HandCoins } : null,
           can('suppliers.view') ? { to: '/master/supplier', label: 'Supplier', description: 'Pengelolaan data supplier', icon: Truck } : null,
-          { label: 'Pencatatan pembelian', description: 'Tunai atau kredit', icon: ReceiptText, soon: true },
-          { label: 'Penerimaan barang', icon: PackageCheck, soon: true },
-          { label: 'Retur pembelian', icon: Undo2, soon: true },
         ]}
       />
       <HubSection

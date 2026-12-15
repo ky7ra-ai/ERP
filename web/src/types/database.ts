@@ -905,6 +905,408 @@ export type Database = {
           },
         ]
       }
+      purchase_lines: {
+        Row: {
+          company_id: string
+          discount_amount: number
+          factor: number
+          id: string
+          landed_total: number
+          line_no: number
+          line_total: number
+          note: string | null
+          product_id: string
+          purchase_id: string
+          qty_base: number
+          quantity: number
+          returned_qty_base: number
+          returned_value: number
+          unit_id: string
+          unit_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          discount_amount?: number
+          factor: number
+          id?: string
+          landed_total: number
+          line_no: number
+          line_total: number
+          note?: string | null
+          product_id: string
+          purchase_id: string
+          qty_base: number
+          quantity: number
+          returned_qty_base?: number
+          returned_value?: number
+          unit_id: string
+          unit_price: number
+        }
+        Update: {
+          company_id?: string
+          discount_amount?: number
+          factor?: number
+          id?: string
+          landed_total?: number
+          line_no?: number
+          line_total?: number
+          note?: string | null
+          product_id?: string
+          purchase_id?: string
+          qty_base?: number
+          quantity?: number
+          returned_qty_base?: number
+          returned_value?: number
+          unit_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_lines_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_lines_company_id_purchase_id_fkey"
+            columns: ["company_id", "purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_lines_company_id_unit_id_fkey"
+            columns: ["company_id", "unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      purchase_payments: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          created_by: string | null
+          doc_number: string
+          id: string
+          method: string
+          notes: string | null
+          paid_date: string
+          purchase_id: string
+          reference: string | null
+          supplier_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_number: string
+          id?: string
+          method: string
+          notes?: string | null
+          paid_date: string
+          purchase_id: string
+          reference?: string | null
+          supplier_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_number?: string
+          id?: string
+          method?: string
+          notes?: string | null
+          paid_date?: string
+          purchase_id?: string
+          reference?: string | null
+          supplier_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_payments_company_id_purchase_id_fkey"
+            columns: ["company_id", "purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_payments_company_id_supplier_id_fkey"
+            columns: ["company_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      purchase_return_lines: {
+        Row: {
+          company_id: string
+          id: string
+          line_no: number
+          line_value: number
+          note: string | null
+          product_id: string
+          purchase_line_id: string
+          qty_base: number
+          quantity: number
+          return_id: string
+          unit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          id?: string
+          line_no: number
+          line_value: number
+          note?: string | null
+          product_id: string
+          purchase_line_id: string
+          qty_base: number
+          quantity: number
+          return_id: string
+          unit_id: string
+        }
+        Update: {
+          company_id?: string
+          id?: string
+          line_no?: number
+          line_value?: number
+          note?: string | null
+          product_id?: string
+          purchase_line_id?: string
+          qty_base?: number
+          quantity?: number
+          return_id?: string
+          unit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_return_lines_company_id_product_id_fkey"
+            columns: ["company_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_return_lines_company_id_purchase_line_id_fkey"
+            columns: ["company_id", "purchase_line_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_lines"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_return_lines_company_id_return_id_fkey"
+            columns: ["company_id", "return_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_returns"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_return_lines_company_id_unit_id_fkey"
+            columns: ["company_id", "unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      purchase_returns: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          doc_number: string
+          id: string
+          notes: string | null
+          purchase_id: string
+          reason: string
+          return_date: string
+          stock_document_id: string | null
+          supplier_id: string
+          total_amount: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          doc_number: string
+          id?: string
+          notes?: string | null
+          purchase_id: string
+          reason: string
+          return_date: string
+          stock_document_id?: string | null
+          supplier_id: string
+          total_amount: number
+          warehouse_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          doc_number?: string
+          id?: string
+          notes?: string | null
+          purchase_id?: string
+          reason?: string
+          return_date?: string
+          stock_document_id?: string | null
+          supplier_id?: string
+          total_amount?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_returns_company_id_purchase_id_fkey"
+            columns: ["company_id", "purchase_id"]
+            isOneToOne: false
+            referencedRelation: "purchases"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_returns_company_id_stock_document_id_fkey"
+            columns: ["company_id", "stock_document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_returns_company_id_supplier_id_fkey"
+            columns: ["company_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchase_returns_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
+      purchases: {
+        Row: {
+          balance_due: number | null
+          company_id: string
+          created_at: string
+          created_by: string | null
+          discount_amount: number
+          doc_number: string
+          due_date: string | null
+          id: string
+          notes: string | null
+          other_cost: number
+          paid_amount: number
+          payment_type: string
+          purchase_date: string
+          returned_amount: number
+          status: string
+          stock_document_id: string | null
+          subtotal: number
+          supplier_id: string
+          supplier_invoice_no: string | null
+          total: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance_due?: never
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          doc_number: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          other_cost?: number
+          paid_amount?: number
+          payment_type: string
+          purchase_date: string
+          returned_amount?: number
+          status?: string
+          stock_document_id?: string | null
+          subtotal: number
+          supplier_id: string
+          supplier_invoice_no?: string | null
+          total: number
+          warehouse_id: string
+        }
+        Update: {
+          balance_due?: never
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          doc_number?: string
+          due_date?: string | null
+          id?: string
+          notes?: string | null
+          other_cost?: number
+          paid_amount?: number
+          payment_type?: string
+          purchase_date?: string
+          returned_amount?: number
+          status?: string
+          stock_document_id?: string | null
+          subtotal?: number
+          supplier_id?: string
+          supplier_invoice_no?: string | null
+          total?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchases_company_id_stock_document_id_fkey"
+            columns: ["company_id", "stock_document_id"]
+            isOneToOne: false
+            referencedRelation: "stock_documents"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchases_company_id_supplier_id_fkey"
+            columns: ["company_id", "supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["company_id", "id"]
+          },
+          {
+            foreignKeyName: "purchases_company_id_warehouse_id_fkey"
+            columns: ["company_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["company_id", "id"]
+          },
+        ]
+      }
       role_permissions: {
         Row: {
           created_at: string
@@ -1124,6 +1526,8 @@ export type Database = {
           id: string
           notes: string | null
           reason: string | null
+          source_id: string | null
+          source_type: string | null
           stocktake_id: string | null
           warehouse_id: string
         }
@@ -1138,6 +1542,8 @@ export type Database = {
           id?: string
           notes?: string | null
           reason?: string | null
+          source_id?: string | null
+          source_type?: string | null
           stocktake_id?: string | null
           warehouse_id: string
         }
@@ -1151,6 +1557,8 @@ export type Database = {
           id?: string
           notes?: string | null
           reason?: string | null
+          source_id?: string | null
+          source_type?: string | null
           stocktake_id?: string | null
           warehouse_id?: string
         }
@@ -1727,6 +2135,35 @@ export type Database = {
         Returns: Json
       }
       my_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      post_purchase: {
+        Args: {
+          p_discount?: number
+          p_due_date?: string
+          p_idempotency_key?: string
+          p_lines: Json
+          p_notes?: string
+          p_other_cost?: number
+          p_paid_amount?: number
+          p_payment_method?: string
+          p_payment_type?: string
+          p_purchase_date?: string
+          p_supplier_id: string
+          p_supplier_invoice_no?: string
+          p_warehouse_id: string
+        }
+        Returns: Json
+      }
+      post_purchase_return: {
+        Args: {
+          p_idempotency_key?: string
+          p_lines: Json
+          p_notes?: string
+          p_purchase_id: string
+          p_reason?: string
+          p_return_date?: string
+        }
+        Returns: Json
+      }
       post_stock_document: {
         Args: {
           p_doc_date?: string
@@ -1741,6 +2178,18 @@ export type Database = {
       }
       post_stocktake: {
         Args: { p_notes?: string; p_stocktake_id: string }
+        Returns: Json
+      }
+      record_purchase_payment: {
+        Args: {
+          p_amount: number
+          p_idempotency_key?: string
+          p_method: string
+          p_notes?: string
+          p_paid_date?: string
+          p_purchase_id: string
+          p_reference?: string
+        }
         Returns: Json
       }
       save_stocktake_counts: {
@@ -1777,6 +2226,21 @@ export type Database = {
         }[]
       }
       stock_summary: { Args: { p_warehouse_id?: string }; Returns: Json }
+      supplier_payables: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance_due: number
+          code: string
+          name: string
+          next_due_date: string
+          overdue_amount: number
+          purchase_count: number
+          supplier_id: string
+          total_paid: number
+          total_purchases: number
+          total_returns: number
+        }[]
+      }
       update_product_prices: {
         Args: {
           p_cost?: number
@@ -1784,6 +2248,10 @@ export type Database = {
           p_product_id: string
           p_reason?: string
         }
+        Returns: undefined
+      }
+      void_purchase_payment: {
+        Args: { p_payment_id: string; p_reason: string }
         Returns: undefined
       }
     }
